@@ -8,6 +8,7 @@ import { PaymentHubContextModule } from './common/payment-hub-context.module'
 import { CryptoModule } from './modules/crypto'
 import { TbankModule } from './modules/tbank/tbank.module'
 import { YookassaModule } from './modules/yookassa/yookassa.module'
+import { XRocketModule } from './modules/xrocket/xrocket.module'
 import { PaymentHubService } from './payment-hub.service'
 
 @Global()
@@ -20,7 +21,8 @@ export class PaymentHubModule {
 				PaymentHubContextModule.forRoot(options),
 				YookassaModule,
 				CryptoModule,
-				TbankModule
+				TbankModule,
+				XRocketModule
 			],
 			providers: [PaymentHubService],
 			exports: [
@@ -29,7 +31,8 @@ export class PaymentHubModule {
 				// ✅ важно: пробросить модули наружу, чтобы их providers (symbols/guards) были доступны
 				YookassaModule,
 				CryptoModule,
-				TbankModule
+				TbankModule,
+				XRocketModule
 			],
 			global: true
 		}
@@ -44,7 +47,8 @@ export class PaymentHubModule {
 				PaymentHubContextModule.forRootAsync(options),
 				YookassaModule,
 				CryptoModule,
-				TbankModule
+				TbankModule,
+				XRocketModule
 			],
 			providers: [PaymentHubService],
 			exports: [
@@ -53,7 +57,8 @@ export class PaymentHubModule {
 				// ✅ важно
 				YookassaModule,
 				CryptoModule,
-				TbankModule
+				TbankModule,
+				XRocketModule
 			],
 			global: true
 		}
