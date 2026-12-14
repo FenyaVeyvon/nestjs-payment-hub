@@ -12,6 +12,14 @@ export class XRocketProviderService {
 		return this.http.request('GET', 'app-info')
 	}
 
+	getCryptoCurrencies(): Promise<unknown[]> { return this.getCurrencies('crypto') }
+
+	getFiatCurrencies(): Promise<unknown[]> { return this.getCurrencies('fiat') }
+
+	getBalances(): Promise<unknown> { return this.http.request('GET', 'balances') }
+
+	health(): Promise<unknown> { return this.http.request('GET', '/health', undefined, undefined, false) }
+
 	getCurrencies(kind?: 'crypto' | 'fiat'): Promise<unknown[]> {
 		return this.http.request('GET', 'currencies', { kind }, undefined, false)
 	}

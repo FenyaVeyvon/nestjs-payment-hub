@@ -77,3 +77,32 @@ export interface XRocketPaymentTransaction {
 	tx?: { network: string; txHash: string; amount: string; currency: string; status: string }
 	payer?: { telegramId?: string; telegramUsername?: string }
 }
+
+/** A server-side quote input. RUB per ONE unit of the selected asset, not the inverse. */
+export interface XRocketRubQuoteRequest {
+	rubAmount: string
+	currency: string
+	rubPerAsset: string
+	assetDecimals: number
+}
+export interface XRocketRubQuote extends XRocketRubQuoteRequest {
+	priceAmount: string
+}
+export interface XRocketCreateRubInvoiceRequest extends XRocketRubQuoteRequest {
+	clientInvoiceId: string
+	description?: string
+	expiresIn?: number
+	callback?: XRocketInvoiceCallback
+	url?: XRocketInvoiceUrls
+	customer?: XRocketInvoiceCustomer
+}
+export interface XRocketRubInvoiceResult {
+	quote: XRocketRubQuote
+	invoice: XRocketInvoice
+}
+export interface XRocketExpectedFixedInvoice {
+	invoiceId: string
+	clientInvoiceId: string
+	priceCurrency: string
+	priceAmount: string
+}

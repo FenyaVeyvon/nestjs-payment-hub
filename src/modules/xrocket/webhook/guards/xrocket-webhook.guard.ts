@@ -33,8 +33,9 @@ export class XRocketWebhookGuard implements CanActivate {
 	canActivate(context: ExecutionContext): boolean {
 		const request = context.switchToHttp().getRequest<{ rawBody?: Buffer; headers: XRocketSignatureHeaders }>()
 		const cfg = this.hub.xrocket
-		if (!cfg?.webhookSecret || !request.rawBody ||
-			!verifyXRocketSignature(request.rawBody, request.headers, cfg.webhookSecret, Date.now(), cfg.webhookToleranceMs ?? 300000)) {
+		const token = cfg?.webhookToken ?? cfg?.webhookSecret
+		if (!token || !request.rawBody ||
+			!verifyXRocketSignature(request.rawBody, request.headers, token, Date.now(), cfg?.webhookToleranceMs ?? 300000)) {
 			throw new UnauthorizedException('Invalid xRocket webhook signature')
 		}
 		return true

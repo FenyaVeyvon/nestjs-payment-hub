@@ -1,7 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { PaymentHubModuleOptions, PaymentHubOptionsSymbol } from '../../../common/interfaces'
 import { XRocketHttpClient } from '../core/http/xrocket.http-client'
-import { XRocketCreateInvoiceRequest, XRocketInvoice, XRocketInvoiceIdentifier, XRocketInvoiceListQuery, XRocketPage, XRocketPayment } from './interfaces/invoice.interface'
+import { XRocketCreateInvoiceRequest, XRocketInvoice, XRocketInvoiceIdentifier, XRocketInvoiceListQuery, XRocketPage, XRocketPayment, XRocketCreateRubInvoiceRequest, XRocketRubInvoiceResult, XRocketRubQuoteRequest } from './interfaces/invoice.interface'
+
+import { calculateXRocketRubQuote, assertXRocketRubMinimum } from './utils/rub-quote.util'
 
 @Injectable()
 export class XRocketPaymentService {
@@ -20,24 +22,41 @@ export class XRocketPaymentService {
 			throw new Error('Current xRocket Pay supports only the invoice currency')
 		}
 		const cfg = this.hub.xrocket
+		if (cfg?.allowedCurrencies && !cfg.allowedCurrencies.includes(request.priceCurrency)) throw new Error('Currency is not enabled for this merchant')
 		if (request.priceCurrency === 'RUB') {
 			if (!/^\d+(\.\d{1,2})?$/.test(request.priceAmount)) throw new Error('RUB allows up to two decimal places')
-			const minimum = cfg?.minimumRubAmount
-			if (minimum !== undefined) {
-				if (!Number.isSafeInteger(minimum) || minimum < 0) throw new Error('minimumRubAmount must be a non-negative integer')
-				// Compare the integral part as decimal digits, without floating-point rounding.
-				const whole = request.priceAmount.split('.')[0].replace(/^0+(?=\d)/, '')
-				const floor = String(minimum)
-				if (whole.length < floor.length || (whole.length === floor.length && whole < floor)) {
-					throw new Error('Minimum RUB invoice amount is ' + minimum)
-				}
-			}
+			assertXRocketRubMinimum(request.priceAmount, cfg?.minimumRubAmount ?? 0)
 		}
 		const callback = { ...(cfg?.callbackUrl ? { callbackUrl: cfg.callbackUrl } : {}), ...request.callback }
 		return this.http.request('POST', 'invoices', undefined, {
 			...request,
 			...(Object.keys(callback).length ? { callback } : {})
 		})
+	}
+
+	/** Rates must come from a trusted backend source, never the player's request body. */
+	quoteRub(request: XRocketRubQuoteRequest) {
+		const cfg = this.hub.xrocket
+		if (!cfg) throw new Error('[PaymentHub] xRocket Pay is not configured')
+		if (cfg.allowedCurrencies && !cfg.allowedCurrencies.includes(request.currency)) throw new Error('Currency is not enabled for this merchant')
+		return calculateXRocketRubQuote(request, cfg.minimumRubAmount ?? 0)
+	}
+
+	async createRubInvoice(request: XRocketCreateRubInvoiceRequest): Promise<XRocketRubInvoiceResult> {
+		const { rubAmount, currency, rubPerAsset, assetDecimals, ...invoiceRequest } = request
+		const quote = this.quoteRub({ rubAmount, currency, rubPerAsset, assetDecimals })
+		const invoice = await this.createInvoice({
+			...invoiceRequest,
+			priceCurrency: quote.currency,
+			priceAmount: quote.priceAmount,
+			payCurrencies: [quote.currency]
+		})
+		return { quote, invoice }
+	}
+
+	/** For direct on-chain checkout. DTO fields must follow the current provider OpenAPI. */
+	createPaymentAddress<T = unknown>(request: Record<string, unknown>): Promise<T> {
+		return this.http.request('POST', 'invoices/payments/address', undefined, request)
 	}
 
 	getInvoice(identifier: XRocketInvoiceIdentifier): Promise<XRocketInvoice> {
@@ -48,7 +67,7 @@ export class XRocketPaymentService {
 		return this.http.request('GET', 'invoices', { ...query })
 	}
 
-	getInvoicePayments(invoiceId: string): Promise<unknown> {
+	getInvoicePayments<T = unknown>(invoiceId: string): Promise<T> {
 		// The API returns payment data for reconciliation; keep the outer shape opaque until verified against testnet.
 		return this.http.request('GET', 'invoice/payments', { invoiceId })
 	}
