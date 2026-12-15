@@ -13,6 +13,7 @@ const payment_hub_context_module_1 = require("./common/payment-hub-context.modul
 const crypto_1 = require("./modules/crypto");
 const tbank_module_1 = require("./modules/tbank/tbank.module");
 const yookassa_module_1 = require("./modules/yookassa/yookassa.module");
+const xrocket_module_1 = require("./modules/xrocket/xrocket.module");
 const payment_hub_service_1 = require("./payment-hub.service");
 let PaymentHubModule = PaymentHubModule_1 = class PaymentHubModule {
     static forRoot(options) {
@@ -22,7 +23,8 @@ let PaymentHubModule = PaymentHubModule_1 = class PaymentHubModule {
                 payment_hub_context_module_1.PaymentHubContextModule.forRoot(options),
                 yookassa_module_1.YookassaModule,
                 crypto_1.CryptoModule,
-                tbank_module_1.TbankModule
+                tbank_module_1.TbankModule,
+                xrocket_module_1.XRocketModule
             ],
             providers: [payment_hub_service_1.PaymentHubService],
             exports: [
@@ -30,7 +32,8 @@ let PaymentHubModule = PaymentHubModule_1 = class PaymentHubModule {
                 // ✅ важно: пробросить модули наружу, чтобы их providers (symbols/guards) были доступны
                 yookassa_module_1.YookassaModule,
                 crypto_1.CryptoModule,
-                tbank_module_1.TbankModule
+                tbank_module_1.TbankModule,
+                xrocket_module_1.XRocketModule
             ],
             global: true
         };
@@ -42,7 +45,8 @@ let PaymentHubModule = PaymentHubModule_1 = class PaymentHubModule {
                 payment_hub_context_module_1.PaymentHubContextModule.forRootAsync(options),
                 yookassa_module_1.YookassaModule,
                 crypto_1.CryptoModule,
-                tbank_module_1.TbankModule
+                tbank_module_1.TbankModule,
+                xrocket_module_1.XRocketModule
             ],
             providers: [payment_hub_service_1.PaymentHubService],
             exports: [
@@ -50,7 +54,8 @@ let PaymentHubModule = PaymentHubModule_1 = class PaymentHubModule {
                 // ✅ важно
                 yookassa_module_1.YookassaModule,
                 crypto_1.CryptoModule,
-                tbank_module_1.TbankModule
+                tbank_module_1.TbankModule,
+                xrocket_module_1.XRocketModule
             ],
             global: true
         };

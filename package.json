@@ -32,6 +32,7 @@
 	],
 	"scripts": {
 		"build": "tsc -p tsconfig.json",
+		"test:xrocket": "npm run build && node --test test/xrocket.test.cjs",
 		"precommit": "lint-staged",
 		"prepublish:npm": "npm run build",
 		"publish:npm": "npm publish --access public"

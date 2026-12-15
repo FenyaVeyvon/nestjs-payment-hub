@@ -19,3 +19,4 @@ __exportStar(require("./crypto/crypto-options.interface"), exports);
 __exportStar(require("./tbank/tbank-options.interface"), exports);
 __exportStar(require("./yookassa/yookassa-options.interface"), exports);
 __exportStar(require("./common.interface"), exports);
+__exportStar(require("./xrocket/xrocket-options.interface"), exports);

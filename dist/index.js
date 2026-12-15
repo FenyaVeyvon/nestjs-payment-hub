@@ -22,3 +22,4 @@ __exportStar(require("./common/types/metadata.type"), exports);
 __exportStar(require("./modules/crypto"), exports);
 __exportStar(require("./modules/tbank"), exports);
 __exportStar(require("./modules/yookassa"), exports);
+__exportStar(require("./modules/xrocket"), exports);
