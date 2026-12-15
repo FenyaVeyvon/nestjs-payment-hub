@@ -12,7 +12,7 @@ xrocket: {
   webhookToken: process.env.XROCKET_WEBHOOK_TOKEN!,
   callbackUrl: process.env.XROCKET_WEBHOOK_URL,
   testnet: true,
-  minimumRubAmount: 150
+  minimumRubAmount: 100
 }
 ```
 
@@ -91,7 +91,7 @@ The library can calculate an exact RUB quote for a crypto-priced invoice but doe
 const rocket = paymentHub.xrocket
 if (!rocket?.enabled) throw new Error('xRocket unavailable')
 const quote = rocket.payments.quoteRub({
-  rubAmount: '150.00',
+  rubAmount: '100.00',
   currency: 'USDT',
   rubPerAsset: trustedRate, // RUB per ONE USDT unit, from backend
   assetDecimals: trustedPrecision // not provided by /currencies
@@ -105,6 +105,16 @@ const { invoice } = await rocket.payments.createRubInvoice({
 ```
 
 `calculateXRocketRubQuote` rounds **up** to the supplied asset precision; `createRubInvoice` sets `priceCurrency`/`priceAmount` to that result, sets `payCurrencies` to the selected currency, and enforces the local RUB minimum on the original order. A quote is a snapshot: persist it once and reuse it for the order instead of re-quoting on retries. The provider can still reject amounts outside an asset's own limits.
+
+## 100 RUB top-up flow (app-side)
+
+The library deliberately does **not** store users, orders or balances. For a site where a player tops up 100 RUB and pays in crypto:
+
+1. Configure `minimumRubAmount: 100`. The player's requested RUB amount is still validated server-side; never take it from a callback or redirect.
+2. In the top-up endpoint create a unique order, load a trusted rate (`getRates('RUB', ['USDT'])`), calculate `quoteRub({ rubAmount: '100.00', ... })`, persist the quote and invoice data, then call `createRubInvoice`. Return `invoice.links.telegramBotLink` to the player.
+3. The player pays the crypto amount shown by xRocket. The site credits **100 RUB** to the player's balance; xRocket answers with the signed `payment_status_changed` webhook. The crypto you receive is the invoice price minus xRocket's fee (`payment.receiveAmount`), not necessarily the full gross `payAmount`.
+4. In the webhook handler (protected by `@XRocketWebhook()`), persist/deduplicate the event, load the stored order, verify it with `isXRocketPaidFixedInvoice(event, expected)`, and credit the balance exactly once inside your database transaction (unique constraint on the invoice/payment/order ID).
+5. If the webhook was missed, call `getInvoice`/`getInvoicePayments` and apply the same idempotent credit. A timeout, a duplicate create or a redirect is never proof of payment by itself.
 
 ## Webhooks
 
