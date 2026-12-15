@@ -29,6 +29,9 @@ let PaymentHubService = class PaymentHubService {
 exports.PaymentHubService = PaymentHubService;
 exports.PaymentHubService = PaymentHubService = __decorate([
     (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Optional)()),
+    __param(1, (0, common_1.Optional)()),
+    __param(2, (0, common_1.Optional)()),
     __param(3, (0, common_1.Optional)()),
     __metadata("design:paramtypes", [yookassa_provider_service_1.YookassaProviderService,
         crypto_provider_service_1.CryptoProviderService,

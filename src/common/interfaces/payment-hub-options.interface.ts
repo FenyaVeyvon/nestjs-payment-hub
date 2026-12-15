@@ -16,5 +16,14 @@ export type PaymentHubModuleOptions = {
 	xrocket?: XRocketModuleOptions
 }
 
+export type PaymentHubProviderName = keyof PaymentHubModuleOptions
+
 export type PaymentHubModuleAsyncOptions = Pick<ModuleMetadata, 'imports'> &
-	Pick<FactoryProvider<PaymentHubModuleOptions>, 'useFactory' | 'inject'>
+	Pick<FactoryProvider<PaymentHubModuleOptions>, 'useFactory' | 'inject'> & {
+		/**
+		 * Modules selected before the async options factory runs. Defaults to all
+		 * providers; set this when only a subset is configured (for example
+		 * `['xrocket']`).
+		 */
+		enabledProviders?: PaymentHubProviderName[]
+	}

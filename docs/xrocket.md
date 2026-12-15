@@ -16,6 +16,16 @@ xrocket: {
 }
 ```
 
+`forRoot` instantiates only providers whose options are present, so `forRoot({})` is safe. `forRootAsync` has to select modules before its options factory runs: pass `enabledProviders: ['xrocket']` when only xRocket is configured (the default includes YooKassa, Crypto Pay and T-Bank as well):
+
+```ts
+PaymentHubModule.forRootAsync({
+  enabledProviders: ['xrocket'],
+  inject: [AppConfig],
+  useFactory: (config: AppConfig) => ({ xrocket: { /* ... */ } })
+})
+```
+
 Create an app in @xRocket → Pay API, switch the app to API Version **Current**, issue the **API Token** for REST calls, and copy the separate **Webhook Token/Secret** for signatures. They are not interchangeable; a new API token immediately revokes the previous one. Start with testnet and never commit either value.
 
 - Base URLs: `https://pay.api.xrocket.exchange` (production), `https://pay.api.testnet.xrocket.exchange` (testnet).

@@ -1,6 +1,8 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { createHmac } = require('node:crypto')
+const { Test } = require('@nestjs/testing')
+const { PaymentHubModule, PaymentHubService } = require('../dist')
 const {
   calculateXRocketRubQuote,
   isXRocketPaidFixedInvoice,
@@ -168,4 +170,22 @@ test('invoice creation validates local API constraints including lowercase fiat 
     assert.equal(JSON.parse(calls[0].init.body).priceAmount, '150')
     assert.equal(JSON.parse(calls[0].init.body).expiresIn, 0)
   } finally { global.fetch = original }
+})
+test('PaymentHubModule only instantiates selected providers', async () => {
+  const empty = await Test.createTestingModule({ imports: [PaymentHubModule.forRoot({})] }).compile()
+  const emptyHub = empty.get(PaymentHubService)
+  assert.equal(emptyHub.xrocket, undefined)
+  assert.equal(emptyHub.yookassa, undefined)
+  await empty.close()
+
+  const xrocketOnly = await Test.createTestingModule({
+    imports: [PaymentHubModule.forRootAsync({
+      enabledProviders: ['xrocket'],
+      useFactory: () => ({ xrocket: { apiToken: 'dummy', webhookToken: 'dummy' } })
+    })]
+  }).compile()
+  const xrocketHub = xrocketOnly.get(PaymentHubService)
+  assert.equal(xrocketHub.xrocket?.enabled, true)
+  assert.equal(xrocketHub.yookassa, undefined)
+  await xrocketOnly.close()
 })

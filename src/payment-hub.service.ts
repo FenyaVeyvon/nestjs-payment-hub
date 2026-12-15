@@ -8,9 +8,9 @@ import { XRocketProviderService } from './modules/xrocket/xrocket-provider.servi
 @Injectable()
 export class PaymentHubService {
 	public constructor(
-		public readonly yookassa: YookassaProviderService,
-		public readonly crypto: CryptoProviderService,
-		public readonly tbank: TbankProviderService,
+		@Optional() public readonly yookassa?: YookassaProviderService,
+		@Optional() public readonly crypto?: CryptoProviderService,
+		@Optional() public readonly tbank?: TbankProviderService,
 		@Optional() public readonly xrocket?: XRocketProviderService
 	) {}
 }
